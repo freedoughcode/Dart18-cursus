@@ -297,14 +297,14 @@ const TOPICS = [
     {q:"Je bent net overstag en je roer trekt. Wat is meestal de oorzaak en de oplossing?",
      o:["Te hoog sturen; laat de boot wat afvallen voor snelheid","Te laag sturen; stuur hoger","De mast staat verkeerd","De fok staat bak"], a:0,
      toel:"Trekken roer = vaak te hoog; afvallen voor snelheid."},
-    {q:"Wat doe je bij een vlak aan de wind?",
+    {q:"Wat doe je bij een windvlaag aan de wind?",
      o:["In de wind sturen","Grootschoot vieren","Overstag gaan","Rechtdoor varen en wachten"], a:1,
      toel:"Vlagen: grootschoot vieren, niet in de wind sturen."},
     {q:"Hoe strak zet je je zeilen bij weinig wind aan de wind?",
      o:["Zo strak mogelijk","Niet helemaal strak, alle bolling gebruiken","Helemaal vierend","Alleen de fok strak"], a:1,
      toel:"Niet helemaal strak, bolling gebruiken bij weinig wind."},
     {q:"Bij veel wind aan de wind: wie houdt de grootschoot vast en waarom?",
-     o:["De stuurman, om zelf te sturen","De fokkenist, die kan de vlagen opvangen","Niemand, hij hangt los","Wisselend per vlak"], a:1,
+     o:["De stuurman, om zelf te sturen","De fokkenist, die kan de vlagen opvangen","Niemand, hij hangt los","Wisselend per vlaag"], a:1,
      toel:"Fokkenist houdt de grootschoot en vangt vlagen op."},
     {q:"Wat is het effect van de overloop een paar centimeter buiten het midden zetten bij bak wind?",
      o:["De boot gaat sneller gijpen","Je dwingt jezelf lager te varen op snelheid","De mast komt meer voorover","Het maakt niets uit"], a:1,
@@ -553,12 +553,13 @@ svg5:`<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
 <path d="M120 118 L300 118 L282 136 L138 136 Z" fill="#f5f5f5" stroke="#666" stroke-width="2"/>
 <line x1="200" y1="118" x2="200" y2="26" stroke="#555" stroke-width="4"/>
 <path d="M204 30 L204 112 L300 112 Z" fill="#f4a83c" stroke="#c07f18"/>
-<path d="M194 34 L194 110 L136 110 Z" fill="#f7c96e" stroke="#c07f18"/>
+<line x1="200" y1="26" x2="122" y2="116" stroke="#555" stroke-width="1.5"/>
+<polygon points="196,34 130,112 194,106" fill="#f7c96e" stroke="#c07f18"/>
 </g>
 <circle cx="318" cy="80" r="7" fill="#0b4f6c"/><line x1="318" y1="87" x2="318" y2="112" stroke="#0b4f6c" stroke-width="5"/>
 <line x1="318" y1="112" x2="290" y2="118" stroke="#0b4f6c" stroke-width="2"/>
 <text x="330" y="76" font-size="10" fill="#0b4f6c">gewicht eruit!</text>
-<text x="60" y="40" font-size="13" fill="#0b4f6c" font-weight="bold">💨 vlak →</text>
+<text x="60" y="40" font-size="13" fill="#0b4f6c" font-weight="bold">💨 windvlaag →</text>
 <text x="60" y="58" font-size="11" fill="#0b4f6c">grootschoot vieren,</text>
 <text x="60" y="72" font-size="11" fill="#0b4f6c">niet in de wind sturen</text>
 <path d="M60 160 Q160 140 260 158" fill="none" stroke="#d64545" stroke-width="2" stroke-dasharray="6 4"/>

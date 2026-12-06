@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dart 18 Cursus – Wedstrijdzeilen</title>
+<style>
+  :root{
+    --blauw:#0b4f6c; --blauw-donker:#08364a; --teal:#01baef;
+    --groen:#1a9c5b; --rood:#d64545;
+    --bg:#eef6f9; --kaart:#ffffff; --tekst:#15303b; --grijs:#6b8794;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#d9edf5 0%,var(--bg) 240px);
+    color:var(--tekst); min-height:100vh;
+  }
+  header{
+    background:linear-gradient(135deg,var(--blauw) 0%,var(--blauw-donker) 100%);
+    color:#fff; padding:28px 16px 22px; text-align:center;
+    box-shadow:0 2px 10px rgba(8,54,74,.25);
+  }
+  header h1{font-size:1.7rem; letter-spacing:.5px;}
+  header .sub{margin-top:6px; font-size:.95rem; opacity:.85;}
+  header .golf{font-size:1.4rem; margin-bottom:6px;}
+  main{max-width:820px; margin:0 auto; padding:20px 14px 60px;}
+
+  .totale-balk{
+    background:var(--kaart); border-radius:14px; padding:14px 18px; margin-bottom:18px;
+    box-shadow:0 1px 6px rgba(11,79,108,.12);
+  }
+  .totale-balk .label{font-size:.9rem; color:var(--grijs); display:flex; justify-content:space-between; margin-bottom:6px;}
+  .balk{height:12px; background:#dce9ee; border-radius:6px; overflow:hidden;}
+  .balk>div{height:100%; background:linear-gradient(90deg,var(--teal),var(--groen)); border-radius:6px; transition:width .5s;}
+
+  .topik-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px;}
+  .topik-kaart{
+    background:var(--kaart); border-radius:14px; padding:16px;
+    box-shadow:0 1px 6px rgba(11,79,108,.12); display:flex; flex-direction:column; gap:10px;
+    border-top:4px solid var(--teal);
+  }
+  .topik-kaart.af{border-top-color:var(--groen);}
+  .topik-kaart .nr{
+    background:var(--blauw); color:#fff; width:30px; height:30px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:.9rem;
+  }
+  .topik-kaart h3{font-size:1.02rem; line-height:1.3;}
+  .topik-kaart .meta{font-size:.82rem; color:var(--grijs);}
+  .score-badge{
+    align-self:flex-start; font-size:.78rem; padding:3px 10px; border-radius:12px;
+    background:#e6f4ea; color:var(--groen); font-weight:600;
+  }
+  .score-badge.nog{background:#f0f4f6; color:var(--grijs);}
+  .knoppen{display:flex; gap:8px; margin-top:auto;}
+  button{
+    cursor:pointer; border:none; border-radius:10px; padding:9px 12px;
+    font-size:.88rem; font-weight:600; transition:transform .08s, filter .15s;
+  }
+  button:active{transform:scale(.97);}
+  .btn-leerstof{background:#e3f2f8; color:var(--blauw); flex:1;}
+  .btn-quiz{background:var(--blauw); color:#fff; flex:1;}
+  .btn-quiz:hover,.btn-leerstof:hover{filter:brightness(1.08);}
+
+  .paneel{background:var(--kaart); border-radius:16px; padding:22px;
+    box-shadow:0 2px 10px rgba(11,79,108,.14);}
+  .terug{background:#eef3f5; color:var(--blauw); margin-bottom:14px;}
+  .paneel h2{color:var(--blauw); font-size:1.35rem; margin-bottom:4px;}
+  .paneel .onderregel{color:var(--grijs); font-size:.88rem; margin-bottom:16px;}
+  .leerstof p, .leerstof li{font-size:.97rem; line-height:1.6; margin-bottom:8px;}
+  .leerstof ul{padding-left:20px; margin-bottom:10px;}
+  .leerstof li{margin-bottom:6px;}
+  .leerstof strong{color:var(--blauw);}
+  .afb{
+    margin:18px 0; background:#f4fafc; border:1px solid #d8e8ef; border-radius:12px;
+    padding:10px; text-align:center;
+  }
+  .afb svg{max-width:100%; height:auto;}
+  .afb .bijschrift{font-size:.8rem; color:var(--grijs); margin-top:4px;}
+  .vraag-blok{
+    border:1px solid #e2edf2; border-radius:14px; padding:18px; margin-bottom:16px;
+    background:#fbfdfe;
+  }
+  .vraag-blok .vnr{font-size:.78rem; font-weight:700; color:var(--teal);
+    text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;}
+  .vraag-blok .vtekst{font-weight:700; font-size:1.02rem; margin-bottom:12px; line-height:1.45;}
+  .optie{
+    display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left;
+    background:#fff; border:2px solid #dbe7ec; border-radius:10px;
+    padding:11px 13px; margin-bottom:8px; font-size:.94rem; line-height:1.4; font-weight:500;
+    color:var(--tekst);
+  }
+  .optie .letter{
+    flex:0 0 26px; height:26px; border-radius:50%; background:#eef3f5; color:var(--blauw);
+    display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem;
+  }
+  .optie:hover:not(:disabled){border-color:var(--teal); background:#f2fbfe;}
+  .optie:disabled{cursor:default; opacity:.85;}
+  .optie.goed{border-color:var(--groen); background:#e9f8ef;}
+  .optie.goed .letter{background:var(--groen); color:#fff;}
+  .optie.fout{border-color:var(--rood); background:#fdeeee;}
+  .optie.fout .letter{background:var(--rood); color:#fff;}
+  .optie.gedimd{opacity:.5;}
+
+  .feedback{border-radius:12px; padding:14px 16px; margin-top:10px; font-size:.94rem; line-height:1.55; animation:pop .25s ease;}
+  @keyframes pop{from{transform:scale(.96); opacity:0;} to{transform:scale(1); opacity:1;}}
+  .feedback.ok{background:#e9f8ef; border:1px solid #bfe6cd;}
+  .feedback.err{background:#fdf3f0; border:1px solid #f2cfc7;}
+  .feedback .kop{font-weight:800; font-size:1rem; margin-bottom:4px;}
+  .feedback.ok .kop{color:var(--groen);}
+  .feedback.err .kop{color:var(--rood);}
+  .feedback .juist{margin-top:6px;}
+  .feedback .toel{color:#4a6470; margin-top:6px; font-style:italic;}
+
+  .eind{ text-align:center; padding:10px 4px;}
+  .eind .score-groot{font-size:2.6rem; font-weight:800; color:var(--blauw);}
+  .eind .boodschap{font-size:1.1rem; margin:10px 0 18px; line-height:1.5;}
+  .eind .sterren{font-size:2rem; margin:8px 0;}
+  .eind .knoppen{justify-content:center; flex-wrap:wrap;}
+  .btn-primair{background:var(--blauw); color:#fff; padding:12px 22px; font-size:1rem;}
+  .btn-secundair{background:#e3f2f8; color:var(--blauw); padding:12px 22px; font-size:1rem;}
+  .voortgang-tekst{font-size:.9rem; color:var(--grijs); margin-bottom:12px; display:flex; justify-content:space-between;}
+  .verborgen{display:none;}
+  .tip-doos{
+    background:#fff8e6; border:1px solid #f3e2ab; border-radius:12px; padding:12px 16px;
+    font-size:.92rem; margin-top:16px; line-height:1.5;
+  }
+  @media (max-width:480px){
+    header h1{font-size:1.35rem;}
+    .paneel{padding:16px 14px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="golf">⛵🌊⛵</div>
+  <h1>Dart 18 Cursus – Wedstrijdzeilen</h1>
+  <div class="sub">Gebaseerd op de clinic van Pim &amp; Paul · 9 topics met quiz</div>
+</header>
+<main>
+  <div id="weergave-home">
+    <div class="totale-balk">
+      <div class="label"><span>Je totaalvoortgang</span><span id="totaal-tekst">0 / 40 vragen goed</span></div>
+      <div class="balk"><div id="totaal-balk" style="width:0%"></div></div>
+    </div>
+    <div class="topik-grid" id="topik-grid"></div>
+    <div class="tip-doos">💡 <strong>Tip van Pim &amp; Paul:</strong> de allerbelangrijkste van alles – maak vlieguren en leer je eigen boot kennen. Doe elke quiz totdat je alles goed hebt, en neem de kennis mee naar het water!</div>
+  </div>
+
+  <div id="weergave-leerstof" class="paneel verborgen"></div>
+  <div id="weergave-quiz" class="paneel verborgen"></div>
+</main>
+
+<script>
+"use strict";
+
+const TOPICS = [
+{
+  id:1, titel:"Algemeen en filosofie", icoon:"⛵",
+  leerstof:[
+    {t:"p", h:"De ideale crewweight voor een Dart 18 wordt vaak genoemd als <strong>130 kg</strong>; 140 kg gaat ook prima. Boven ~150 kg samen is de boot niet echt de juiste wedstrijdboot."},
+    {t:"p", h:"Er is geen enkele “beste” trim: Engelsen varen de mast standaard rechtop, Fransen achterover. De topzeilers weten het zelf ook niet exact."},
+    {t:"p", h:"Veel principes (trim, telltales, schiftingen, stroming) zijn ook toepasbaar op andere catamarans zoals de F18."},
+    {t:"ul", h:[
+      "<strong>De allerbelangrijkste tip:</strong> maak vlieguren en leer je eigen boot kennen. Hoe reageert ze onder welke omstandigheden?"
+    ]}
+  ],
+  svg:"svg1",
+  vragen:[
+    {q:"Wat wordt gezien als het ideale totale crewgewicht voor een Dart 18?",
+     o:["100 kg","130 kg","170 kg","Gewicht maakt niet uit"], a:1,
+     toel:"130 kg ideaal, 140 kg prima, boven ~150 kg niet de juiste wedstrijdboot."},
+    {q:"Wat vertellen Pim en Paul over de “beste” maststand?",
+     o:["Rechtop is altijd het beste","Achterover is altijd het beste","Er is geen exacte beste trim; Engelsen varen rechtop, Fransen achterover","De maststand is wettelijk voorgeschreven"], a:2,
+     toel:"Er is geen exacte beste trim; gebruik de maststand als een van de vele instelknoppen."},
+    {q:"Wat is volgens de clinic misschien wel de belangrijkste tip van alles?",
+     o:["Koop het duurste materiaal","Vlieguren maken en je eigen boot leren kennen","Altijd achter de beste zeiler varen","Noem nooit je fouten aan je crew"], a:1,
+     toel:"Vlieguren maken en je boot kennen is de belangrijkste tip van de clinic."}
+  ]
+},
+{
+  id:2, titel:"Boot trim – Mast en verstaging", icoon:"🛠️",
+  leerstof:[
+    {t:"ul", h:[
+      "In de basis staat de mast <strong>redelijk rechtop</strong> (bij de clinic: zijstagen op het derde gaatje van onder, afhankelijk van staglengtes).",
+      "<strong>Check:</strong> loop haaks op de zijkant van de boot weg en bekijk de mast ten opzichte van de waterlijn. Rechtop / licht achterover is prima bij normale wind."
+    ]},
+    {t:"p", h:"<strong>Verstaging spanning:</strong> zo los dat je de mast met de hand 90 graden kunt draaien (parallel aan de voorbeam), gebruikmakend van de spanner bar zonder grote kracht."},
+    {t:"ul", h:[
+      "<strong>Weinig wind:</strong> mast helemaal rechtop, voorstaglijntje maximaal strak.",
+      "<strong>Meer wind:</strong> voorstag touwtje meer ruimte geven zodat de mast verder achterover staat. Lichte crew doet dit sneller dan zware crew. Bij volle 5 Bft mag de gehele verstaging losser en eventueel de zijstagen één of twee puntjes strakker."
+    ]},
+    {t:"p", h:"<strong>Waarom mast achterover bij meer wind?</strong> Meer ruimte tussen fok en grootzeil, de aantrekhoek van de grootschoot verandert waardoor de top van het grootzeil meer uitwaait, en heel minimaal meer ruimte in de spleetwerking bij de fok."},
+    {t:"p", h:"<strong>Bij harde wind:</strong> bovenste twee, drie zeillatten wat losser zetten. Een knikje in je grootschoot als je de boot niet houdt, is niet erg."}
+  ],
+  svg:"svg2",
+  vragen:[
+    {q:"Hoe check je het beste of je mast rechtop staat?",
+     o:["Met een waterpas op de trampoline","Loop haaks op de zijkant van de boot weg en kijk naar de mast t.o.v. de waterlijn","Vraag het aan een andere zeiler","Kijk of de fok recht hangt"], a:1,
+     toel:"Haaks op de zijkant weglopen en vergelijken met de waterlijn."},
+    {q:"Hoe strak zet je de verstaging in de basis?",
+     o:["Zo strak mogelijk met maximale kracht","Zo los dat je de mast met de hand 90 graden kunt draaien via de spanner bar","Half aangedraaid, altijd gelijk","Verstaging moet nooit aangepast worden"], a:1,
+     toel:"Mast 90 graden draaibaar met de hand via de spanner bar."},
+    {q:"Wat is een reden om de mast bij meer wind verder achterover te zetten?",
+     o:["De boot wordt lichter","Er komt meer ruimte tussen fok en grootzeil en de top van het grootzeil waait meer uit","De roeren worden gevoeliger","Het zeil wordt strakker"], a:1,
+     toel:"Meer spleet, aantrekhoek grootschoot verandert, top waait uit."},
+    {q:"Wat doe je met de bovenste zeillatten bij echte harde wind?",
+     o:["Maximaal strak zetten","Verwijderen","Wat losser zetten (bovenste twee, drie)","Vervangen door stijvere latten"], a:2,
+     toel:"Bovenste 2–3 latten losser bij harde wind."}
+  ]
+},
+{
+  id:3, titel:"Boot trim – Fok", icoon:"🏳️",
+  leerstof:[
+    {t:"ul", h:[
+      "<strong>Voorlijkspanning fok:</strong> bij weinig wind losjes, zodat de maximale bolling in de fok blijft. Bij het spannen hang je tegen de bridles om spanning op de verstaging te zetten; zo zeil je namelijk ook.",
+      "<strong>Meer wind:</strong> voorlijk wat strakker, maar nooit écht strak: risico op uitrekken van de fok en het eruit trekken van de bolling.",
+      "<strong>Check:</strong> haal op de kant in de wind je grootzeil aan, zelfde effect op de voorlijkspanning."
+    ]},
+    {t:"p", h:"<strong>Fokkeblok:</strong> staat op een rails op de trampoline, juiste positie is in het midden van het ingenaaide beschermvlak. Bij hardere wind mag het blok een stukje naar achteren."},
+    {t:"p", h:"<strong>Fokkeschoot:</strong> normaal flink aan (niet te strak bij weinig wind). Sommige teams varen bij harde wind de fokkeschoot wat losser om wind te lozen en de spleetwerking te verminderen; let op: dan vertellen je fok-telltales niet meer de waarheid en moet je puur op je vaantje sturen."}
+  ],
+  svg:"svg3",
+  vragen:[
+    {q:"Waarom zet je de fokvoorlijk bij weinig wind losjes?",
+     o:["Om het touw te sparen","Om de maximale bolling in de fok te houden","Omdat de fok anders scheurt","Om de mast voorover te trekken"], a:1,
+     toel:"Maximale bolling behouden bij weinig wind."},
+    {q:"Waar staat het fokkeblok in de basis op de rails?",
+     o:["Helemaal vooraan","Helemaal achteraan","In het midden van het ingenaaide beschermvlak","Dat maakt niet uit"], a:2,
+     toel:"Midden van het ingenaaide beschermvlak."},
+    {q:"Wat is het risico als je de fokvoorlijk bij veel wind écht heel strak zet?",
+     o:["De fok waait uit","Je trekt de fok onnodig uit en haalt de bolling eruit","De mast breekt","Er gebeurt niets, het is altijd goed"], a:1,
+     toel:"Fok rekt uit, bolling verdwijnt."},
+    {q:"Als je bij harde wind de fokkeschoot wat losser zet om wind te lozen, waarop moet je dan sturen?",
+     o:["Op de telltales in de fok","Alleen op je vaantje","Op het kompas","Op de andere boten"], a:1,
+     toel:"Alleen op je vaantje; telltales liegen dan."}
+  ]
+},
+{
+  id:4, titel:"Boot trim – Grootzeil en roeren", icoon:"🪁",
+  leerstof:[
+    {t:"ul", h:[
+      "<strong>Voorlijkstrekker grootzeil:</strong> weinig wind de ergste rimpels eruit, niet te strak (anders wordt het zeil vlakker). Door het voorlijk aan te trekken zet je het zeil in “vorm”.",
+      "<strong>Check:</strong> kijk of de achterlijk-top niet naar binnen komt en of de mast niet te veel kromtrekt."
+    ]},
+    {t:"ul", h:[
+      "<strong>Wind neemt toe:</strong> grootschoot meer aanhalen. Kun je de boot met trapeze niet houden, trek dan de voorlijkstrekker verder aan aan de wind.",
+      "Loefromp net uit het water varen, gewicht maximaal naar buiten."
+    ]},
+    {t:"p", h:"<strong>Harde wind (5 Bft+):</strong> voorlijkstrekker max aan (voet op het touw), maar voorkom dat je het voorlijk uitrekt. Gebruik een trimstrip op de mast om instellingen te onthouden per windsterkte."},
+    {t:"p", h:"<strong>Roeren:</strong> goed parallel aan elkaar. Een beetje toe-in is niet erg, toe-uit nooit!"}
+  ],
+  svg:"svg4",
+  vragen:[
+    {q:"Wat gebeurt er met je grootzeil als je het voorlijk te strak trekt bij weinig wind?",
+     o:["Het zeil wordt boller","Het zeil wordt vlakker","Er verandert niets","De top waait meer uit"], a:1,
+     toel:"Te strak voorlijk = vlakker zeil."},
+    {q:"Wat wil je zien als je naar de top van je grootzeil kijkt?",
+     o:["Dat de top naar binnen komt","Dat de top niet naar binnen komt","Dat het zeil fladdert","Dat er rimpels in de achterlijk zitten"], a:1,
+     toel:"De achterlijk-top mag niet naar binnen komen."},
+    {q:"Kun je de boot aan de wind met trapeze niet houden? Wat doe je?",
+     o:["Overstag gaan","Het grootzeil vieren","De voorlijkstrekker verder aantrekken","De mast strijken"], a:2,
+     toel:"Voorlijkstrekker verder aan = vlakker en hanteerbaarder bij veel druk."},
+    {q:"Hoe staan de roeren idealiter ten opzichte van elkaar?",
+     o:["Parallel, een beetje toe-in mag","Parallel, toe-uit is beter","Steeds 10 graden toe-uit","Eén roer omhoog"], a:0,
+     toel:"Parallel, beetje toe-in mag, toe-uit nooit."}
+  ]
+},
+{
+  id:5, titel:"Zeilen aan de wind", icoon:"🧭",
+  leerstof:[
+    {t:"p", h:"Gewichtsverdeling langstrim en gevoel op je roeren; let op je telltales en je vaantje."},
+    {t:"ul", h:[
+      "<strong>Net na een overstag:</strong> trekt het roer, dan stuur je vaak te hoog. Laat de boot wat afvallen, dan krijgt hij snelheid en gaat de boot lopen.",
+      "<strong>Vlagen:</strong> niet in de wind sturen maar grootschoot vieren. Romp echt helemaal uit het water, maar niet verder dan dat. Als stuurman: kont over de rand, voeten onder de band, zo kun je makkelijker aantrekken en heb je meer gewicht overboord."
+    ]},
+    {t:"p", h:"<strong>Bij weinig wind</strong> grootzeil en fok niet helemaal strak: hoe strakker het zeil, hoe vlakker. Bij weinig wind wil je alle bolling gebruiken. Kijk naar de top: hoe strakker, hoe meer de top naar binnen komt: dan vieren."},
+    {t:"ul", h:[
+      "<strong>Bij meer wind</strong> strakker aanhalen; de blokken zijn zwaar dus kracht zetten mag.",
+      "<strong>Veel wind:</strong> geef de grootschoot aan de fokkenist, die vangt de vlagen op. Oefen dit van tevoren zodat het automatisch gaat. Stuurman stuurt alleen de optimale koers, fokkenist houdt de romp uit het water."
+    ]},
+    {t:"ul", h:[
+      "<strong>Bak wind:</strong> zet de overloop een paar centimeter buiten het midden, dan vaar je automatisch wat lager en op snelheid. Fok mag dan wat losser; de telltales vertellen dan niet de waarheid.",
+      "Vaar altijd zoveel mogelijk op de koers naar de boei.",
+      "<strong>Westenwind met golven:</strong> gewicht iets naar achteren, stuur op snelheid, niet prikken.",
+      "<strong>Oostenwind:</strong> gewicht iets naar voren, let op telltales, pak schiftingen mee, af en toe prikken bij vlagen met positieve draaiing."
+    ]}
+  ],
+  svg:"svg5",
+  vragen:[
+    {q:"Je bent net overstag en je roer trekt. Wat is meestal de oorzaak en de oplossing?",
+     o:["Te hoog sturen; laat de boot wat afvallen voor snelheid","Te laag sturen; stuur hoger","De mast staat verkeerd","De fok staat bak"], a:0,
+     toel:"Trekken roer = vaak te hoog; afvallen voor snelheid."},
+    {q:"Wat doe je bij een vlak aan de wind?",
+     o:["In de wind sturen","Grootschoot vieren","Overstag gaan","Rechtdoor varen en wachten"], a:1,
+     toel:"Vlagen: grootschoot vieren, niet in de wind sturen."},
+    {q:"Hoe strak zet je je zeilen bij weinig wind aan de wind?",
+     o:["Zo strak mogelijk","Niet helemaal strak, alle bolling gebruiken","Helemaal vierend","Alleen de fok strak"], a:1,
+     toel:"Niet helemaal strak, bolling gebruiken bij weinig wind."},
+    {q:"Bij veel wind aan de wind: wie houdt de grootschoot vast en waarom?",
+     o:["De stuurman, om zelf te sturen","De fokkenist, die kan de vlagen opvangen","Niemand, hij hangt los","Wisselend per vlak"], a:1,
+     toel:"Fokkenist houdt de grootschoot en vangt vlagen op."},
+    {q:"Wat is het effect van de overloop een paar centimeter buiten het midden zetten bij bak wind?",
+     o:["De boot gaat sneller gijpen","Je dwingt jezelf lager te varen op snelheid","De mast komt meer voorover","Het maakt niets uit"], a:1,
+     toel:"Overloop uit het midden dwingt lager, sneller varen af."}
+  ]
+},
+{
+  id:6, titel:"Halve wind en voor de wind", icoon:"🌬️",
+  leerstof:[
+    {t:"p", h:"<strong>Halve wind:</strong> kun je iets lager dan echt aan de wind? Vier dan wat van de fok. Dan stroomt de lucht sneller tussen fok en grootzeil, krijg je meer snelheid en ga je minder schuin. Veel zeilers vergeten dit na het ronden van de aan de windse boei of als ze de boei iets overzeild hebben. Gewicht weer wat naar achteren."},
+    {t:"ul", h:[
+      "<strong>Voor de wind:</strong> overloop helemaal uit, kleine knik in de grootschoot. Grootzeil mag een beetje twist hebben, niet te veel. Zeillatten in het midden van het zeil mogen tegen de zijverstaging komen.",
+      "<strong>Voorlijkstrekker voor de wind:</strong> wat losser maar niet helemaal los; een beetje spanning geeft vorm. Bij weinig wind staat hij al los, dan laten zitten. Trimstrip onderaan de mast helpt experimenteren.",
+      "<strong>Vaantje voor de wind:</strong> in de basis niet voorbij de bridle komen; rond 90 graden op de boot is prima."
+    ]},
+    {t:"p", h:"<strong>Voor de wind met golven:</strong> snelheid maken door iets op te sturen, golven meepakken en dan afsturen. Door de toegenomen schijnbare wind staan je zeilen op dezelfde koers weer goed als je afstuurt met de golf mee. Is de golf voorbij, stuur dan weer wat op. Zo vaar je met dezelfde zeilstelling verschillende koersen met maximale snelheid."},
+    {t:"p", h:"<strong>Gewicht voor de wind</strong> zoveel mogelijk naar voren zonder dat de punt duikt: op de voorbeam of daarvoor. Stuurman gaat ook naar voren. Bij minder wind zit de fokkemaat aan de “lage” kant; bij het uitlopen uit het roer ga je met je gewicht iets naar achteren. Beweeg ook steeds voor- en achteruit met snelheid en golfhoogte."},
+    {t:"p", h:"Overzeil de benedenboei in principe niet; gijp liever eerder."}
+  ],
+  svg:"svg6",
+  vragen:[
+    {q:"Wat is het voordeel van het vieren van de fok als je van aan de wind iets kunt afvallen (halve wind)?",
+     o:["De boot gaat minder snel","Lucht stroomt sneller tussen fok en grootzeil: meer snelheid en minder schuin","De mast komt rechtop","Je hoeft minder te werken"], a:1,
+     toel:"Betere luchtstroom tussen de zeilen, meer snelheid, minder schuin."},
+    {q:"Hoe staat de grootschoot voor de wind?",
+     o:["Helemaal strak","Kleine knik in de grootschoot","Helemaal vierend met grote knik","Vastgezet op de overloop"], a:1,
+     toel:"Kleine knik in de grootschoot voor de wind."},
+    {q:"Wat mogen de zeillatten in het midden van het grootzeil doen voor de wind?",
+     o:["Niets raken","Tegen de zijverstaging komen","Uit de zeiltas glijden","Dubbel geknikt zitten"], a:1,
+     toel:"Middenlatten mogen tegen de zijverstaging."},
+    {q:"Je vaart voor de wind en pakt een golf mee. Wat gebeurt er met je zeilen als je dezelfde koers blijft houden?",
+     o:["Ze komen te strak te staan","Ze komen te los te staan door de schijnbare windtoename","Ze vallen dicht","Er verandert niets"], a:1,
+     toel:"Schijnbare wind neemt toe, zeilen komen te los."},
+    {q:"Waar zit je gewicht voor de wind (met genoeg wind)?",
+     o:["Zo ver mogelijk naar achteren","Zoveel mogelijk naar voren zonder dat de punt duikt (op de voorbeam of daarvoor)","In het midden, altijd","Op de roerkoker"], a:1,
+     toel:"Gewicht zo ver mogelijk naar voren zonder duikende punt."}
+  ]
+},
+{
+  id:7, titel:"Manoeuvres – Overstag en gijp", icoon:"🔄",
+  leerstof:[
+    {t:"p", h:"<strong>Overstag:</strong>"},
+    {t:"ul", h:[
+      "Communiceer met je fokkenist; meestal hebben jullie al samen een moment afgesproken, geen verrassing.",
+      "Duw de joystick van je af, niet te bruut maar ook niet twijfelend. Zet de actie door en blijf duwen.",
+      "Laat de fok staan tot hij <strong>écht bak staat</strong>, haal hem dan liefst in één keer door (niet meteen vol aan, maar wel aan).",
+      "Is de fok om, trek dan de joystick terug tot parallel aan de boot.",
+      "Bouw eerst snelheid op; stuur niet direct te hoog aan de wind.",
+      "Net vóór het overstag kun je de grootschoot een klein stukje vieren: het zeil klapt makkelijker om en je maakt sneller weer gang. Zodra de snelheid toeneemt, trek je weer strakker."
+    ]},
+    {t:"p", h:"<strong>Gijp:</strong>"},
+    {t:"ul", h:[
+      "Meestal vanaf een ruim rak. Leg de boot geheel plat voor de wind, ga op je knieën zitten richting achteren.",
+      "Gooi je joystick overboord naar achteren (daar heb je dan geen last van bij het gijpen) en hou met één hand de crossbar vast aan de kant waar het zeil naartoe gaat.",
+      "Pak met je andere hand de grootschoot bovenaan en trek in één flinke beweging naar de andere kant. Stuur niet direct op, blijf voor de wind.",
+      "Wissel je handen op de crossbar tijdens het omgooien. Pak daarna je joystick uit het water achter de boot en ga op je nieuwe plek zitten. Stuur daarna niet te bruut op: anders ga je om of duikt de boot.",
+      "<strong>Bij echt harde wind:</strong> eerst overloop binnenhalen (snelheid minderen), pal voor de wind gijpen, overloop weer uitzetten, en dan pas opsturen."
+    ]}
+  ],
+  svg:"svg7",
+  vragen:[
+    {q:"Wanneer haal je de fok door bij een overstag?",
+     o:["Zodra je begint te sturen","Wanneer de fok écht bak staat, liefst in één keer","Pas als de boot aan de andere boeg ligt","Altijd twee keer, rustig aan"], a:1,
+     toel:"Wachten tot de fok echt bak staat, dan in één keer door."},
+    {q:"Waarom vier je de grootschoot een klein stukje vlak vóór het overstag?",
+     o:["Het zeil klapt makkelijker om en je maakt sneller weer gang","Om de fok te helpen","Om het touw te sparen","Je moet dat juist nooit doen"], a:0,
+     toel:"Zeil klapt makkelijker om en je maakt sneller weer gang."},
+    {q:"Waarom gooi je bij het gijpen je joystick overboord naar achteren?",
+     o:["Om snelheid te maken","Zo heb je er tijdens het gijpen geen last van","Omdat het verplicht is","Om de boot plat te leggen"], a:1,
+     toel:"Geen last van de joystick tijdens het gijpen."},
+    {q:"Wat is de juiste volgorde bij gijpen in harde wind?",
+     o:["Direct gijpen, dan overloop binnen","Overloop binnenhalen, pal voor de wind gijpen, overloop uitzetten, dan opsturen","Overstag gaan in plaats van gijpen","Opsturen, gijpen, overloop uitzetten"], a:1,
+     toel:"Overloop in, voor de wind gijpen, overloop uit, dan opsturen."},
+    {q:"Wat gebeurt er als je na het gijpen te bruut opstuurt?",
+     o:["Niets","Je vaart sneller","Je gaat om of de boot duikt","De fok waait uit"], a:2,
+     toel:"Te bruut opsturen = omgaan of duiken."}
+  ]
+},
+{
+  id:8, titel:"Balans en stroming", icoon:"⚖️",
+  leerstof:[
+    {t:"p", h:"Experimenteer met maststand en crewgewicht bij verschillende windsterkten."},
+    {t:"ul", h:[
+      "<strong>Weinig wind:</strong> gewicht naar voren voor minimale waterweerstand (spiegels vrij varen), maar de boot wordt dan loefgieriger; je moet continu iets aan je joystick trekken en dat geeft weer roerweerstand. Mast maximaal rechtop compenseert die loefgierigheid.",
+      "Mast naar voren = minder loefgierig; mast naar achteren = meer loefgierig.",
+      "Bij meer wind vaar je met crewgewicht meer naar achteren; dan helpt het om de mast ook meer naar achteren te zetten. Ze compenseren elkaar!"
+    ]},
+    {t:"p", h:"De kunst: met minimale roer-“trek” varen bij elke windkracht en gewichtsverdeling. Een lichte loefgierigheid die overblijft is niet erg."},
+    {t:"ul", h:[
+      "<strong>Stroming:</strong> weet hoe de stroming verloopt tijdens de wedstrijd (hoog/laag water). Weet je het niet, kijk dan bij de wedstrijdboei hoe de stroom staat.",
+      "Stroming bepaalt mede of je over de startlijn wordt gezet of eraf.",
+      "Over het algemeen is de stroming onder de kant iets minder sterk dan verder op zee. Aan de wind tegen de stroom in: “onder de kant” kruipen kan voordelig zijn; dan kan het ook slim zijn de boei iets te overvaren (meer dan 90 graden haaks).",
+      "Stroming mee: eerder overstag naar de bovenboei, want de stroom zet je erheen. Omgekeerd geldt dit ook voor de wind."
+    ]}
+  ],
+  svg:"svg8",
+  vragen:[
+    {q:"Wat gebeurt er met je boot als je je gewicht bij weinig wind naar voren brengt?",
+     o:["De boot wordt minder loefgierig","Minder weerstand in het water, maar de boot wordt loefgieriger","De boot wordt bakgierig","Er verandert niets"], a:1,
+     toel:"Gewicht vooruit = minder weerstand maar loefgieriger."},
+    {q:"Hoe compenseer je die loefgierigheid volgens de clinic?",
+     o:["Door de mast maximaal rechtop te zetten","Door de mast verder achterover te zetten","Door meer roer te geven","Door de fok losser te zetten"], a:0,
+     toel:"Mast rechtop compenseert loefgierigheid."},
+    {q:"Waar is de stroming meestal het zwakst?",
+     o:["Midden op zee","Onder de kant","Bij de startlijn","De stroming is overal gelijk"], a:1,
+     toel:"Onder de kant is de stroming meestal minder sterk."},
+    {q:"Je vaart aan de wind tegen de stroom in. Waarom kan het slim zijn om de bovenboei iets te overvaren?",
+     o:["Omdat de boei anders wegdraait","Omdat de stroming je weer terugzet richting de boei","Omdat je dan sneller vaart","Dat is nooit slim"], a:1,
+     toel:"Tegenstroming zet je terug; overvaren mag."},
+    {q:"Je hebt stroming mee aan de wind. Wat betekent dat voor je overstagmoment?",
+     o:["Je moet later overstag","Je kunt eerder overstag naar de bovenboei, de stroom zet je erheen","Je moet niet overstag gaan","Het maakt niets uit"], a:1,
+     toel:"Meevarende stroom zet je naar de boei, dus eerder overstag."}
+  ]
+},
+{
+  id:9, titel:"Windvelden, schiftingen en extra tips", icoon:"🌊",
+  leerstof:[
+    {t:"ul", h:[
+      "Windkracht varieert in het wedstrijdveld: donkere en lichte vlekken (rimpels) op het water. Vooral bij oostenwind en minder wind kun je hier gebruik van maken. Voorkom dat je in een windwak terechtkomt!",
+      "<strong>Schiftingen:</strong> kijk naar je telltales. Positieve schifting = hoger naar de boei aan de wind of meer afvallen voor de wind.",
+      "Soms blijft een schifting staan, soms draait de wind terug. Even aan kijken en dan beslissen: gunstig en blijvend = doorgaan over dezelfde boeg; ongunstig en blijvend = overstag (of gijp)."
+    ]},
+    {t:"p", h:"<strong>Schijnbare wind:</strong> een catamaran maakt zelf snelheid, dus de wind lijkt sterker en meer van voren te komen. Op die schijnbare wind vaar je echt. Maakt je boot snelheid, dan kun je je zeil vaak iets strakker zetten en ga je nóg sneller. Zakt de snelheid, vier dan (eventueel ook de fok) weer wat."},
+    {t:"ul", h:[
+      "Bovenboei overzeild en kunt afvallen? Vier de fok een klein beetje: de boot versnelt, gaat minder schuin en is beter op één romp te varen.",
+      "Passeer je de onderton, kijk of er een windschifting is geweest en kijk waar de bovenboei ligt. Draait de wind (bijvoorbeeld van west naar zuid), dan kun je sneller voor de wind over stuurboord richting de bovenboei gijpen. Verder dan haaks op je romp (zonder stroom) overzeil je de boei al snel."
+    ]},
+    {t:"ul", h:[
+      "<strong>Oostenwindtip:</strong> onder de kust varieert windrichting en -kracht veel meer. Zet je zeilen op een gemiddelde stand, stuur op de wind, blijf kijken naar vaantje en telltales en draai mee met de schiftingen. Meer meters misschien, maar hogere snelheid dan in één streep varen.",
+      "Let op wat anderen doen (je leert ervan), maar vaar je eigen koers.",
+      "Na de start direct overstag gaan en over stuurboord het eerste rak varen kan prettig zijn: vrije wind, geen vuile wind van anderen, je concentreert je op jezelf en komt niet in een loefduel terecht."
+    ]}
+  ],
+  svg:"svg9",
+  vragen:[
+    {q:"Hoe herken je windvelden op het water?",
+     o:["Aan de kleur van de boten","Aan donkerdere en lichtere vlekken (rimpels) op het water","Aan de golfrichting","Aan de wolken alleen"], a:1,
+     toel:"Rimpels en vlekken op het water tonen windvelden."},
+    {q:"Wat is een positieve schifting aan de wind?",
+     o:["Je moet overstag, altijd","Je kunt hoger naar de boei varen (of meer afvallen voor de wind)","De wind draait tegen je in en blijft zo","De wind valt helemaal weg"], a:1,
+     toel:"Positief = hoger aan de wind of dieper voor de wind."},
+    {q:"Wat is de schijnbare wind?",
+     o:["De wind die het weerbericht voorspelt","De wind die je voelt door je eigen vaarsnelheid: sterker en meer van voren dan de echte wind, en daarop vaar je echt","De wind aan lij","Een wind die alleen boven de mast waait"], a:1,
+     toel:"Schijnbare wind = echte wind + eigen snelheid, daarop vaar je."},
+    {q:"Je hebt de bovenboei overzeild en kunt wat afvallen. Wat is de tip?",
+     o:["Direct overstag gaan","De fok een klein beetje vieren: dan versnel je en ga je minder schuin","Het grootzeil strakker aantrekken","Rechtdoor varen naar de boei"], a:1,
+     toel:"Fok vieren: versnellen en minder schuin."},
+    {q:"Waarom kan het slim zijn om na de start direct over te stagen en over stuurboord te varen?",
+     o:["Het is verplicht volgens het zeilreglement","Vrije wind: geen vuile wind van anderen, geen loefduel, en je concentreert je op jezelf","De race is dan korter","Omdat de stroom dan altijd meezit"], a:1,
+     toel:"Vrije wind en focus op jezelf."}
+  ]
+}
+];
+
+const LOF = [
+  "🔥 Lekker bezig! Dat zat er dik in.",
+  "⭐ Perfect! Dit soort vragen winnen wedstrijden.",
+  "🚀 Scherpf! Je bent goed op weg naar de bovenboei.",
+  "✅ Goed zo! Dit wentelt vanzelf terwijl je vaart.",
+  "💪 Strak doorgehouden — net als je grootschoot.",
+  "🎯 Raak! Je denkt als een wedstrijdzeiler."
+];
+const BIJNA = [
+  "Bijna! Even deze alvast meepakken 🙌",
+  "Geen ramp — nu weet je het voortaan 100% zeker 💡",
+  "Bijsturen en weer varen: fouten maken hoort bij leren ⛵",
+  "Bijna bovenboei! Onthoud vooral het juiste antwoord hieronder 🧠",
+  "Ook dit is vlieguren — je leert sneller dan de wind draait 🌬️"
+];
+
+const LETTERS = ["A","B","C","D"];
+const SVGs = {
+svg1:`<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="200" fill="#e8f4fa"/>
+<rect y="120" width="420" height="80" fill="#bfe3f0"/>
+<path d="M40 118 L300 118 L280 140 L60 140 Z" fill="#f5f5f5" stroke="#666" stroke-width="2"/>
+<line x1="170" y1="118" x2="170" y2="20" stroke="#555" stroke-width="4"/>
+<path d="M174 24 L174 112 L286 112 Z" fill="#f4a83c" stroke="#c07f18" stroke-width="1.5"/>
+<path d="M162 30 L162 110 L96 110 Z" fill="#f7c96e" stroke="#c07f18" stroke-width="1.5"/>
+<circle cx="215" cy="96" r="7" fill="#0b4f6c"/><rect x="210" y="103" width="10" height="16" rx="3" fill="#0b4f6c"/>
+<circle cx="245" cy="96" r="7" fill="#0b4f6c"/><rect x="240" y="103" width="10" height="16" rx="3" fill="#0b4f6c"/>
+<line x1="320" y1="30" x2="320" y2="70" stroke="#01baef" stroke-width="3"/>
+<text x="320" y="92" font-size="13" text-anchor="middle" fill="#0b4f6c" font-weight="bold">crew ±130–140 kg</text>
+<text x="320" y="108" font-size="11" text-anchor="middle" fill="#4a6470">&gt; ~150 kg = geen wedstrijdboot</text>
+<text x="200" y="188" font-size="12" text-anchor="middle" fill="#4a6470">Dart 18 van opzij: mast, grootzeil, fok en crewgewicht</text>
+</svg>`,
+svg2:`<svg viewBox="0 0 420 210" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="210" fill="#e8f4fa"/>
+<rect y="130" width="420" height="80" fill="#bfe3f0"/>
+<line x1="0" y1="130" x2="420" y2="130" stroke="#4a90b8" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="404" y="126" font-size="10" text-anchor="end" fill="#4a90b8">waterlijn</text>
+<path d="M250 128 L370 128 L355 148 L265 148 Z" fill="#f5f5f5" stroke="#666" stroke-width="2"/>
+<line x1="300" y1="128" x2="300" y2="28" stroke="#1a9c5b" stroke-width="4"/>
+<line x1="300" y1="128" x2="322" y2="28" stroke="#d64545" stroke-width="3" stroke-dasharray="5 4"/>
+<text x="297" y="18" font-size="11" text-anchor="end" fill="#1a9c5b" font-weight="bold">rechtop ✔</text>
+<text x="326" y="18" font-size="11" fill="#d64545" font-weight="bold">achterover (meer wind)</text>
+<circle cx="90" cy="86" r="10" fill="#0b4f6c"/><rect x="84" y="96" width="12" height="24" rx="4" fill="#0b4f6c"/>
+<line x1="96" y1="94" x2="180" y2="80" stroke="#0b4f6c" stroke-width="2"/>
+<line x1="100" y1="104" x2="190" y2="100" stroke="#0b4f6c" stroke-width="2"/>
+<text x="90" y="140" font-size="11" text-anchor="middle" fill="#0b4f6c">loop haaks weg</text>
+<text x="90" y="154" font-size="11" text-anchor="middle" fill="#0b4f6c">en kijk naar de mast</text>
+<text x="210" y="196" font-size="12" text-anchor="middle" fill="#4a6470">Mastcheck: kijk t.o.v. de waterlijn</text>
+</svg>`,
+svg3:`<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="200" fill="#e8f4fa"/>
+<rect x="80" y="20" width="18" height="160" rx="9" fill="#dfe7ea" stroke="#8aa5b0"/>
+<rect x="322" y="20" width="18" height="160" rx="9" fill="#dfe7ea" stroke="#8aa5b0"/>
+<rect x="98" y="20" width="224" height="160" fill="#cfe6f0"/>
+<rect x="98" y="60" width="224" height="60" fill="#bcdcea"/>
+<line x1="98" y1="90" x2="322" y2="90" stroke="#0b4f6c" stroke-width="3"/>
+<circle cx="210" cy="90" r="9" fill="#f4a83c" stroke="#c07f18" stroke-width="2"/>
+<line x1="219" y1="90" x2="300" y2="90" stroke="#c07f18" stroke-width="3"/>
+<text x="210" y="122" font-size="11" text-anchor="middle" fill="#0b4f6c" font-weight="bold">fokkeblok: midden van het beschermvlak</text>
+<line x1="98" y1="30" x2="70" y2="30" stroke="#666" stroke-width="2"/>
+<line x1="322" y1="30" x2="350" y2="30" stroke="#666" stroke-width="2"/>
+<text x="210" y="44" font-size="10" text-anchor="middle" fill="#4a6470">bridles (hang ertegen om te spannen)</text>
+<text x="210" y="188" font-size="12" text-anchor="middle" fill="#4a6470">Bovenaanzicht trampoline: fokkeblok op de rails</text>
+</svg>`,
+svg4:`<svg viewBox="0 0 420 210" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="210" fill="#e8f4fa"/>
+<path d="M60 30 L60 110 L110 110 Z" fill="#f4a83c" stroke="#c07f18"/>
+<path d="M60 30 Q66 48 60 62" fill="none" stroke="#d64545" stroke-width="3"/>
+<text x="120" y="55" font-size="11" fill="#d64545" font-weight="bold">top naar binnen = vieren!</text>
+<path d="M60 140 L60 190 L110 190 Z" fill="#f4a83c" stroke="#c07f18"/>
+<text x="120" y="168" font-size="11" fill="#1a9c5b" font-weight="bold">top recht ✔</text>
+<line x1="215" y1="30" x2="215" y2="190" stroke="#9db9c4" stroke-width="1" stroke-dasharray="4 4"/>
+<g transform="translate(300,115)">
+<rect x="-52" y="-8" width="44" height="16" rx="7" fill="#dfe7ea" stroke="#8aa5b0" transform="rotate(8)"/>
+<rect x="-52" y="-8" width="44" height="16" rx="7" fill="#dfe7ea" stroke="#8aa5b0" transform="rotate(-8)"/>
+<text x="0" y="-24" font-size="11" text-anchor="middle" fill="#1a9c5b" font-weight="bold">toe-in mag ✔</text>
+</g>
+<text x="210" y="202" font-size="12" text-anchor="middle" fill="#4a6470">Grootzeil-top en roeren: toe-in mag, toe-uit nooit</text>
+</svg>`,
+svg5:`<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="200" fill="#e8f4fa"/>
+<rect y="120" width="420" height="80" fill="#bfe3f0"/>
+<g transform="rotate(-6 210 110)">
+<path d="M120 118 L300 118 L282 136 L138 136 Z" fill="#f5f5f5" stroke="#666" stroke-width="2"/>
+<line x1="200" y1="118" x2="200" y2="26" stroke="#555" stroke-width="4"/>
+<path d="M204 30 L204 112 L300 112 Z" fill="#f4a83c" stroke="#c07f18"/>
+<path d="M194 34 L194 110 L136 110 Z" fill="#f7c96e" stroke="#c07f18"/>
+</g>
+<circle cx="318" cy="80" r="7" fill="#0b4f6c"/><line x1="318" y1="87" x2="318" y2="112" stroke="#0b4f6c" stroke-width="5"/>
+<line x1="318" y1="112" x2="290" y2="118" stroke="#0b4f6c" stroke-width="2"/>
+<text x="330" y="76" font-size="10" fill="#0b4f6c">gewicht eruit!</text>
+<text x="60" y="40" font-size="13" fill="#0b4f6c" font-weight="bold">💨 vlak →</text>
+<text x="60" y="58" font-size="11" fill="#0b4f6c">grootschoot vieren,</text>
+<text x="60" y="72" font-size="11" fill="#0b4f6c">niet in de wind sturen</text>
+<path d="M60 160 Q160 140 260 158" fill="none" stroke="#d64545" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="210" y="188" font-size="12" text-anchor="middle" fill="#4a6470">Aan de wind: romp uit het water, vlagen vieren</text>
+</svg>`,
+svg6:`<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="200" fill="#e8f4fa"/>
+<rect y="120" width="420" height="80" fill="#bfe3f0"/>
+<path d="M120 118 L300 118 L282 136 L138 136 Z" fill="#f5f5f5" stroke="#666" stroke-width="2"/>
+<line x1="200" y1="118" x2="200" y2="30" stroke="#555" stroke-width="4"/>
+<path d="M204 34 L204 112 L296 100 L298 108 L204 112 Z" fill="#f4a83c" stroke="#c07f18"/>
+<path d="M194 36 L194 110 L136 110 Z" fill="#f7c96e" stroke="#c07f18"/>
+<circle cx="150" cy="100" r="7" fill="#0b4f6c"/><rect x="145" y="107" width="10" height="13" rx="3" fill="#0b4f6c"/>
+<circle cx="180" cy="100" r="7" fill="#0b4f6c"/><rect x="175" y="107" width="10" height="13" rx="3" fill="#0b4f6c"/>
+<text x="150" y="92" font-size="10" text-anchor="middle" fill="#0b4f6c" font-weight="bold">gewicht naar voren</text>
+<path d="M120 60 L80 60" stroke="#01baef" stroke-width="3"/>
+<polygon points="80,60 92,54 92,66" fill="#01baef"/>
+<text x="126" y="55" font-size="10" fill="#4a6470">rijrichting</text>
+<text x="300" y="55" font-size="11" fill="#0b4f6c" font-weight="bold">kleine knik in de</text>
+<text x="300" y="68" font-size="11" fill="#0b4f6c" font-weight="bold">grootschoot ✔</text>
+<text x="210" y="188" font-size="12" text-anchor="middle" fill="#4a6470">Voor de wind: overloop uit, latten mogen de staging raken</text>
+</svg>`,
+svg7:`<svg viewBox="0 0 420 210" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="210" fill="#e8f4fa"/>
+<g transform="translate(60,45)">
+<path d="M-30 -8 L30 -8 L22 8 L-22 8 Z" fill="#f5f5f5" stroke="#666" stroke-width="1.5"/>
+<line x1="-4" y1="-8" x2="-4" y2="-40" stroke="#555" stroke-width="3"/>
+<path d="M-2 -38 L-2 -10 L26 -10 Z" fill="#f4a83c" stroke="#c07f18"/>
+<text x="0" y="26" font-size="10" text-anchor="middle" fill="#0b4f6c">1. duwen</text>
+</g>
+<g transform="translate(200,45)">
+<path d="M-30 -8 L30 -8 L22 8 L-22 8 Z" fill="#f5f5f5" stroke="#666" stroke-width="1.5"/>
+<path d="M-2 -38 L-26 -10 L-2 -10 Z" fill="#f7c96e" stroke="#c07f18"/>
+<text x="0" y="26" font-size="10" text-anchor="middle" fill="#0b4f6c">2. fok écht bak</text>
+</g>
+<g transform="translate(340,45)">
+<path d="M-30 -8 L30 -8 L22 8 L-22 8 Z" fill="#f5f5f5" stroke="#666" stroke-width="1.5"/>
+<line x1="4" y1="-8" x2="4" y2="-40" stroke="#555" stroke-width="3"/>
+<path d="M2 -38 L2 -10 L-26 -10 Z" fill="#f4a83c" stroke="#c07f18"/>
+<text x="0" y="26" font-size="10" text-anchor="middle" fill="#0b4f6c">3. fok in één keer door</text>
+</g>
+<g transform="translate(100,140)">
+<path d="M-30 -8 L30 -8 L22 8 L-22 8 Z" fill="#f5f5f5" stroke="#666" stroke-width="1.5"/>
+<circle cx="10" cy="-14" r="4" fill="#0b4f6c"/>
+<text x="0" y="26" font-size="10" text-anchor="middle" fill="#0b4f6c">gijp: plat, op je knieën</text>
+</g>
+<g transform="translate(310,140)">
+<path d="M-30 -8 L30 -8 L22 8 L-22 8 Z" fill="#f5f5f5" stroke="#666" stroke-width="1.5"/>
+<path d="M2 -36 L2 -10 L30 -12 L30 -20 L2 -10 Z" fill="#f4a83c" stroke="#c07f18"/>
+<circle cx="-30" cy="0" r="4" fill="#01baef"/>
+<text x="0" y="26" font-size="10" text-anchor="middle" fill="#0b4f6c">schoot over, joystick achterin</text>
+</g>
+<text x="210" y="202" font-size="12" text-anchor="middle" fill="#4a6470">Overstag en gijp in stappen</text>
+</svg>`,
+svg8:`<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="200" fill="#e8f4fa"/>
+<rect y="120" width="420" height="80" fill="#bfe3f0"/>
+<path d="M150 118 L320 118 L303 134 L167 134 Z" fill="#f5f5f5" stroke="#666" stroke-width="2"/>
+<line x1="235" y1="118" x2="235" y2="34" stroke="#555" stroke-width="4"/>
+<path d="M239 38 L239 112 L330 112 Z" fill="#f4a83c" stroke="#c07f18"/>
+<circle cx="290" cy="100" r="7" fill="#0b4f6c"/><rect x="285" y="107" width="10" height="13" rx="3" fill="#0b4f6c"/>
+<text x="290" y="90" font-size="10" text-anchor="middle" fill="#0b4f6c">meer wind: gewicht + mast naar achteren</text>
+<text x="60" y="50" font-size="11" fill="#0b4f6c">weinig wind: gewicht vooruit</text>
+<text x="60" y="64" font-size="11" fill="#0b4f6c">= loefgieriger</text>
+<path d="M100 100 Q80 90 68 76" fill="none" stroke="#d64545" stroke-width="2.5"/>
+<polygon points="68,76 80,78 72,88" fill="#d64545"/>
+<text x="60" y="112" font-size="10" fill="#d64545">loefgierig</text>
+<line x1="235" y1="70" x2="235" y2="110" stroke="#1a9c5b" stroke-width="4"/>
+<text x="235" y="62" font-size="10" text-anchor="middle" fill="#1a9c5b" font-weight="bold">mast rechtop = compensatie</text>
+<text x="210" y="190" font-size="12" text-anchor="middle" fill="#4a6470">Balans: gewicht en maststand compenseren elkaar</text>
+</svg>`,
+svg9:`<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="200" fill="#cfe6f0"/>
+<ellipse cx="110" cy="70" rx="45" ry="22" fill="#3f7fa5" opacity=".8"/>
+<ellipse cx="250" cy="110" rx="50" ry="24" fill="#3f7fa5" opacity=".8"/>
+<ellipse cx="340" cy="60" rx="38" ry="18" fill="#7fb4cf" opacity=".8"/>
+<ellipse cx="180" cy="160" rx="45" ry="18" fill="#7fb4cf" opacity=".8"/>
+<text x="110" y="74" font-size="10" text-anchor="middle" fill="#fff" font-weight="bold">wind 💨</text>
+<text x="250" y="114" font-size="10" text-anchor="middle" fill="#fff" font-weight="bold">wind 💨</text>
+<text x="340" y="64" font-size="10" text-anchor="middle" fill="#33566b">windwak</text>
+<path d="M60 170 L120 150 L200 120 L280 90 L340 30" fill="none" stroke="#d64545" stroke-width="3" stroke-dasharray="7 5"/>
+<polygon points="340,30 326,34 334,44" fill="#d64545"/>
+<circle cx="200" cy="120" r="6" fill="#0b4f6c"/>
+<text x="210" y="108" font-size="10" fill="#0b4f6c" font-weight="bold">bouwsteen: donkere vlekken opzoeken</text>
+<text x="210" y="194" font-size="12" text-anchor="middle" fill="#33566b">Windvelden: rimpels en vlekken op het water</text>
+</svg>`
+};
+
+function laadVoortgang(){
+  try{ return JSON.parse(localStorage.getItem("dart18-voortgang")||"{}"); }
+  catch(e){ return {}; }
+}
+function slaVoortgang(v){ localStorage.setItem("dart18-voortgang", JSON.stringify(v)); }
+
+let voortgang = laadVoortgang();
+let quizStaat = null;
+
+const elHome = document.getElementById("weergave-home");
+const elLeerstof = document.getElementById("weergave-leerstof");
+const elQuiz = document.getElementById("weergave-quiz");
+
+function toon(paneel){
+  [elHome, elLeerstof, elQuiz].forEach(p=>p.classList.add("verborgen"));
+  if(paneel) paneel.classList.remove("verborgen");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function totaalScore(){
+  let goed=0, totaal=0;
+  TOPICS.forEach(t=>{
+    totaal += t.vragen.length;
+    const v = voortgang[t.id];
+    if(v) goed += v.goed;
+  });
+  return {goed, totaal};
+}
+
+function renderHome(){
+  const grid = document.getElementById("topik-grid");
+  grid.innerHTML = "";
+  TOPICS.forEach(t=>{
+    const v = voortgang[t.id];
+    const kaart = document.createElement("div");
+    kaart.className = "topik-kaart" + (v && v.goed===t.vragen.length ? " af" : "");
+    const badge = v
+      ? `<span class="score-badge ${v.goed===t.vragen.length?"":"nog"}">${v.goed===t.vragen.length?"🏆 ":""}Beste score: ${v.goed}/${t.vragen.length}</span>`
+      : `<span class="score-badge nog">Nog niet gedaan</span>`;
+    kaart.innerHTML = `
+      <div><span class="nr">${t.id}</span> <strong style="font-size:1.1rem">${t.icoon}</strong></div>
+      <h3>${t.titel}</h3>
+      ${badge}
+      <div class="meta">${t.vragen.length} quizvragen + leerstof</div>
+      <div class="knoppen">
+        <button class="btn-leerstof">📖 Leerstof</button>
+        <button class="btn-quiz">✍️ Quiz</button>
+      </div>`;
+    kaart.querySelector(".btn-leerstof").addEventListener("click", ()=>toonLeerstof(t.id));
+    kaart.querySelector(".btn-quiz").addEventListener("click", ()=>startQuiz(t.id));
+    grid.appendChild(kaart);
+  });
+  const {goed, totaal} = totaalScore();
+  document.getElementById("totaal-tekst").textContent = `${goed} / ${totaal} vragen goed`;
+  document.getElementById("totaal-balk").style.width = (totaal? (goed/totaal*100) : 0) + "%";
+}
+
+function toonLeerstof(id){
+  const t = TOPICS.find(x=>x.id===id);
+  elLeerstof.innerHTML = `
+    <button class="terug">← Terug naar overzicht</button>
+    <h2>${t.icoon} Topic ${t.id}: ${t.titel}</h2>
+    <div class="onderregel">Leerstof uit de clinic van Pim &amp; Paul</div>
+    <div class="afb">${SVGs[t.svg]}<div class="bijschrift">Ter verduidelijking</div></div>
+    <div class="leerstof">
+      ${t.leerstof.map(b=> b.t==="p" ? `<p>${b.h}</p>` : `<ul>${b.h.map(li=>`<li>${li}</li>`).join("")}</ul>`).join("")}
+    </div>
+    <div class="eind" style="padding-top:18px">
+      <button class="btn-primair" id="naar-quiz">✍️ Naar de quiz van dit topic</button>
+    </div>`;
+  elLeerstof.querySelector(".terug").addEventListener("click", ()=>{renderHome(); toon(elHome);});
+  elLeerstof.querySelector("#naar-quiz").addEventListener("click", ()=>startQuiz(id));
+  toon(elLeerstof);
+}
+
+function startQuiz(id){
+  const t = TOPICS.find(x=>x.id===id);
+  quizStaat = { topic:t, index:0, goed:0, vragen:[...t.vragen] };
+  renderVraag();
+  toon(elQuiz);
+}
+
+function renderVraag(){
+  const {topic, index, vragen} = quizStaat;
+  const v = vragen[index];
+  elQuiz.innerHTML = `
+    <button class="terug">← Stop quiz</button>
+    <h2>${topic.icoon} ${topic.titel}</h2>
+    <div class="voortgang-tekst">
+      <span>Vraag ${index+1} van ${vragen.length}</span>
+      <span>Goed tot nu toe: ${quizStaat.goed}</span>
+    </div>
+    <div class="balk" style="margin-bottom:16px"><div style="width:${index/vragen.length*100}%"></div></div>
+    <div class="vraag-blok">
+      <div class="vnr">Vraag ${index+1}</div>
+      <div class="vtekst">${v.q}</div>
+      <div id="opties">
+        ${v.o.map((opt,i)=>`<button class="optie" data-i="${i}"><span class="letter">${LETTERS[i]}</span><span>${opt}</span></button>`).join("")}
+      </div>
+      <div id="feedback-plek"></div>
+    </div>`;
+  elQuiz.querySelector(".terug").addEventListener("click", ()=>{renderHome(); toon(elHome);});
+  elQuiz.querySelectorAll(".optie").forEach(btn=>{
+    btn.addEventListener("click", ()=>beantwoord(parseInt(btn.dataset.i,10)));
+  });
+}
+
+function beantwoord(keuze){
+  const {index, vragen} = quizStaat;
+  const v = vragen[index];
+  const juist = v.a;
+  const isGoed = keuze === juist;
+  if(isGoed) quizStaat.goed++;
+
+  elQuiz.querySelectorAll(".optie").forEach((b,i)=>{
+    b.disabled = true;
+    if(i===juist) b.classList.add("goed");
+    else if(i===keuze) b.classList.add("fout");
+    else b.classList.add("gedimd");
+  });
+
+  const fb = elQuiz.querySelector("#feedback-plek");
+  const plok = LOF[Math.floor(Math.random()*LOF.length)];
+  const pbij = BIJNA[Math.floor(Math.random()*BIJNA.length)];
+  const laatste = index === vragen.length-1;
+  fb.innerHTML = `
+    <div class="feedback ${isGoed?"ok":"err"}">
+      <div class="kop">${isGoed ? plok : "❌ Niet dit antwoord — " + pbij}</div>
+      <div class="juist">✅ Het juiste antwoord is <strong>${LETTERS[juist]}) ${v.o[juist]}</strong></div>
+      <div class="toel">💡 ${v.toel}</div>
+      <div style="margin-top:12px">
+        <button class="btn-primair" id="volgende">${laatste ? "🏁 Bekijk je score" : "Volgende vraag →"}</button>
+      </div>
+    </div>`;
+  fb.querySelector("#volgende").addEventListener("click", ()=>{
+    if(laatste) toonEind(); else { quizStaat.index++; renderVraag(); }
+  });
+  fb.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function toonEind(){
+  const {topic, goed, vragen} = quizStaat;
+  const n = vragen.length;
+  const pct = Math.round(goed/n*100);
+  const vorig = voortgang[topic.id];
+  if(!vorig || goed > vorig.goed){
+    voortgang[topic.id] = {goed, totaal:n};
+    slaVoortgang(voortgang);
+  }
+  let sterren = pct>=90 ? "🏆🏆🏆" : pct>=70 ? "⭐⭐" : pct>=50 ? "⭐" : "⚓";
+  let boodschap;
+  if(pct===100) boodschap = "🎉 <strong>Volledig sail-away!</strong> Dit topic zit in je vingerkracht. Op naar het water!";
+  else if(pct>=70) boodschap = "💪 <strong>Sterk zeilwerk!</strong> Bekijk even de vragen die je miste en dan zit je op 100%.";
+  else if(pct>=50) boodschap = "⛵ <strong>Goede vaart!</strong> Lees de leerstof nog eens door en doe de quiz opnieuw — je zult zien dat je doorgroeit.";
+  else boodschap = "🌊 <strong>Elke clinic begint bij de kade.</strong> Neem de leerstof even door en probeer opnieuw; vallen en opstaan is precies hoe topzeilers leren.";
+  const groei = vorig ? `<div style="font-size:.9rem;color:var(--grijs);margin-bottom:8px;">Vorige beste score: ${vorig.goed}/${vorig.totaal}</div>` : "";
+  const {goed:tg, totaal:tt} = totaalScore();
+  elQuiz.innerHTML = `
+    <div class="eind">
+      <h2 style="margin-bottom:10px">${topic.icoon} Topic ${topic.id} afgerond</h2>
+      <div class="sterren">${sterren}</div>
+      <div class="score-groot">${goed} / ${n}</div>
+      ${groei}
+      <div class="boodschap">${boodschap}</div>
+      <div class="voortgang-tekst" style="justify-content:center; display:flex; gap:16px;">
+        <span>Totaal in de cursus: ${tg}/${tt} goed</span>
+      </div>
+      <div class="knoppen">
+        <button class="btn-secundair" id="nog-eens">🔁 Quiz opnieuw</button>
+        <button class="btn-secundair" id="naar-leerstof">📖 Nog eens leerstof</button>
+        <button class="btn-primair" id="naar-home">⛵ Volgend topic</button>
+      </div>
+    </div>`;
+  elQuiz.querySelector("#nog-eens").addEventListener("click", ()=>startQuiz(topic.id));
+  elQuiz.querySelector("#naar-leerstof").addEventListener("click", ()=>toonLeerstof(topic.id));
+  elQuiz.querySelector("#naar-home").addEventListener("click", ()=>{renderHome(); toon(elHome);});
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+renderHome();
+toon(elHome);
+</script>
+</body>
+</html>

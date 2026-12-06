@@ -78,6 +78,16 @@
 
   .paneel{background:var(--kaart); border-radius:16px; padding:22px;
     box-shadow:0 2px 10px rgba(11,79,108,.14);}
+  #weergave-quiz.paneel{
+    position:relative;
+    background:url("CatamaranDart18.jpeg") center 30%/cover no-repeat;
+  }
+  #weergave-quiz.paneel::before{
+    content:""; position:absolute; inset:0;
+    background:rgba(255,255,255,.85);
+    border-radius:16px;
+  }
+  #weergave-quiz.paneel>*{position:relative;}
   .terug{background:#eef3f5; color:var(--blauw); margin-bottom:14px;}
   .paneel h2{color:var(--blauw); font-size:1.35rem; margin-bottom:4px;}
   .paneel .onderregel{color:var(--grijs); font-size:.88rem; margin-bottom:16px;}

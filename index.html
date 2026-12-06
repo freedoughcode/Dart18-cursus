@@ -125,6 +125,12 @@
     background:#fff8e6; border:1px solid #f3e2ab; border-radius:12px; padding:12px 16px;
     font-size:.92rem; margin-top:16px; line-height:1.5;
   }
+  .diploma-banner{
+    background:linear-gradient(135deg,#fff8e6,#e9f8ef); border:2px solid var(--groen);
+    border-radius:14px; padding:16px 18px; margin-bottom:18px; text-align:center;
+  }
+  .diploma-banner .kop{font-weight:800; color:var(--groen); font-size:1.1rem; margin-bottom:4px;}
+  .diploma-banner p{font-size:.95rem; margin-bottom:10px; line-height:1.5;}
   @media (max-width:480px){
     header h1{font-size:1.35rem;}
     .paneel{padding:16px 14px;}
@@ -630,6 +636,19 @@ svg9:`<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
 <circle cx="200" cy="120" r="6" fill="#0b4f6c"/>
 <text x="210" y="108" font-size="10" fill="#0b4f6c" font-weight="bold">bouwsteen: donkere vlekken opzoeken</text>
 <text x="210" y="194" font-size="12" text-anchor="middle" fill="#33566b">Windvelden: rimpels en vlekken op het water</text>
+</svg>`,
+svg10:`<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="200" fill="#fff8e6"/>
+<rect y="140" width="420" height="60" fill="#bfe3f0"/>
+<line x1="70" y1="30" x2="70" y2="140" stroke="#555" stroke-width="3"/>
+<path d="M70 40 L70 110 L102 98 L70 86 Z" fill="#1a9c5b"/>
+<circle cx="70" cy="22" r="8" fill="#ffc843" stroke="#c07f18" stroke-width="2"/>
+<path d="M120 138 L300 138 L282 156 L138 156 Z" fill="#f5f5f5" stroke="#666" stroke-width="2"/>
+<line x1="210" y1="138" x2="210" y2="40" stroke="#555" stroke-width="4"/>
+<path d="M214 44 L214 132 L306 132 Z" fill="#f4a83c" stroke="#c07f18"/>
+<path d="M204 48 L204 130 L140 130 Z" fill="#f7c96e" stroke="#c07f18"/>
+<text x="230" y="26" font-size="14" text-anchor="middle" fill="#0b4f6c" font-weight="bold">🏆 Alle 9 topics gehaald!</text>
+<text x="210" y="188" font-size="12" text-anchor="middle" fill="#4a6470">Nu vlieguren maken: oefenen bij verschillende wind en stroming</text>
 </svg>`
 };
 
@@ -688,6 +707,19 @@ function renderHome(){
   const {goed, totaal} = totaalScore();
   document.getElementById("totaal-tekst").textContent = `${goed} / ${totaal} vragen goed`;
   document.getElementById("totaal-balk").style.width = (totaal? (goed/totaal*100) : 0) + "%";
+  const oudBanner = document.getElementById("diploma-banner");
+  if(oudBanner) oudBanner.remove();
+  if(totaal && goed === totaal){
+    const b = document.createElement("div");
+    b.className = "diploma-banner";
+    b.id = "diploma-banner";
+    b.innerHTML = `
+      <div class="kop">🏆 Alle topics afgerond — Gefeliciteerd!</div>
+      <p>Je hebt alle ${totaal} vragen goed beantwoord. Nu veel oefenen en dit toepassen in de praktijk bij verschillende wind en stroming!</p>
+      <button class="btn-primair" id="bekijk-diploma">🎉 Bekijk je afsluitende pagina</button>`;
+    b.querySelector("#bekijk-diploma").addEventListener("click", toonDiploma);
+    document.getElementById("topik-grid").before(b);
+  }
 }
 
 function toonLeerstof(id){
@@ -782,6 +814,8 @@ function toonEind(){
     voortgang[topic.id] = {goed, totaal:n};
     slaVoortgang(voortgang);
   }
+  const {goed:tgC, totaal:ttC} = totaalScore();
+  if(ttC && tgC === ttC){ toonDiploma(); return; }
   let sterren = pct>=90 ? "🏆🏆🏆" : pct>=70 ? "⭐⭐" : pct>=50 ? "⭐" : "⚓";
   let boodschap;
   if(pct===100) boodschap = "🎉 <strong>Volledig sail-away!</strong> Dit topic zit in je vingerkracht. Op naar het water!";
@@ -809,6 +843,29 @@ function toonEind(){
   elQuiz.querySelector("#nog-eens").addEventListener("click", ()=>startQuiz(topic.id));
   elQuiz.querySelector("#naar-leerstof").addEventListener("click", ()=>toonLeerstof(topic.id));
   elQuiz.querySelector("#naar-home").addEventListener("click", ()=>{renderHome(); toon(elHome);});
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function toonDiploma(){
+  const {goed:tg, totaal:tt} = totaalScore();
+  elQuiz.innerHTML = `
+    <div class="eind">
+      <div style="font-size:3rem; margin-bottom:6px;">🏆⛵🌊</div>
+      <h2 style="font-size:1.9rem; margin-bottom:6px;">🎉 Gefeliciteerd!</h2>
+      <div class="afb" style="max-width:420px; margin:10px auto 16px;">${SVGs.svg10}</div>
+      <div class="score-groot" style="font-size:2.2rem;">${tg} / ${tt} vragen goed</div>
+      <div class="boodschap">
+        Je hebt <strong>alle 9 topics</strong> van de Dart 18 cursus afgerond.<br><br>
+        <strong>Nu veel oefenen en dit toepassen in de praktijk — bij verschillende wind en stroming.</strong><br><br>
+        Maak vlieguren, leer je eigen boot kennen en vaar wedstrijd. De theorie zit in je hoofd, nu het water op! ⛵💨
+      </div>
+      <div class="knoppen">
+        <button class="btn-secundair" id="diploma-opnieuw">🔁 Alles nog eens oefenen</button>
+        <button class="btn-primair" id="diploma-home">⛵ Terug naar het overzicht</button>
+      </div>
+    </div>`;
+  elQuiz.querySelector("#diploma-opnieuw").addEventListener("click", ()=>{ localStorage.removeItem("dart18-voortgang"); voortgang = laadVoortgang(); startQuiz(1); });
+  elQuiz.querySelector("#diploma-home").addEventListener("click", ()=>{renderHome(); toon(elHome);});
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
